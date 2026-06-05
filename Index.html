@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>THRIFTI | Hyperlocal Pre-Loved Marketplace</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      line-height: 1.4;
+    }
+    .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+    
+    /* ========== TWO-ROW NAVBAR ========== */
+    .top-bar {
+      background-color: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    .nav-row-1 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 12px 0;
+    }
+    .brand h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #0f3b2c, #1e6b4c);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+    .brand span {
+      font-size: 0.75rem;
+      background-color: #e6f7ef;
+      color: #1e6b4c;
+      padding: 2px 8px;
+      border-radius: 40px;
+    }
+    .search-container {
+      flex: 1;
+      max-width: 300px;
+      min-width: 180px;
+    }
+    .search-input {
+      width: 100%;
+      padding: 8px 16px;
+      border: 1px solid #cbd5e1;
+      border-radius: 40px;
+      font-size: 0.9rem;
+      background: #f8fafc;
+      transition: 0.2s;
+    }
+    .search-input:focus {
+      outline: none;
+      border-color: #e67e22;
+      background: white;
+      box-shadow: 0 0 0 2px rgba(230,126,34,0.1);
+    }
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .login-btn, .cart-icon {
+      background: transparent;
+      border: 1px solid #cbd5e1;
+      padding: 6px 14px;
+      border-radius: 40px;
+      text-decoration: none;
+      color: #1e293b;
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: 0.2s;
+    }
+    .login-btn:hover, .cart-icon:hover { background: #f1f5f9; }
+    .sell-btn {
+      background: #e67e22;
+      border: none;
+      padding: 6px 18px;
+      border-radius: 40px;
+      color: white;
+      font-weight: bold;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .sell-btn:hover { background: #d35400; }
+    .user-greeting {
+      background: #1e6b4c;
+      color: white;
+      padding: 6px 14px;
+      border-radius: 40px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      font-size: 0.85rem;
+    }
+    .logout-link {
+      background: none;
+      border: none;
+      color: #ffd966;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .nav-row-2 {
+      display: flex;
+      justify-content: center;
+      padding: 8px 0 12px 0;
+    }
+    .cat-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+    .cat-btn {
+      background: #f1f5f9;
+      border: none;
+      padding: 6px 18px;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .cat-btn.active { background: #1e6b4c; color: white; }
+
+    /* Hero and product grid (same as before) */
+    .hero {
+      background: linear-gradient(100deg, #eef2ff, #e0f2e9);
+      margin: 24px 0;
+      border-radius: 32px;
+      padding: 32px;
+      text-align: center;
+    }
+    .hero h2 { font-size: 1.9rem; }
+    .trust-badge { margin-top: 16px; display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; font-size: 0.85rem; }
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin: 32px 0 20px;
+      border-left: 5px solid #e67e22;
+      padding-left: 16px;
+    }
+    .listings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 24px;
+      margin-bottom: 48px;
+    }
+    .product-card {
+      background: white;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.04);
+      cursor: pointer;
+      transition: 0.25s;
+    }
+    .product-card:hover { transform: translateY(-5px); }
+    .card-img {
+      background-color: #eef2ff;
+      height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      overflow: hidden;
+    }
+    .card-img img { width: 100%; height: 100%; object-fit: cover; }
+    .card-content { padding: 16px; }
+    .card-title { font-weight: 700; font-size: 1.1rem; }
+    .card-price { color: #e67e22; font-weight: 800; font-size: 1.25rem; margin: 8px 0; }
+    .card-location { font-size: 0.75rem; color: #5b6e8c; margin-bottom: 12px; }
+    .seller-badge {
+      background: #ecfdf5;
+      color: #0b5e42;
+      font-size: 0.7rem;
+      padding: 4px 8px;
+      border-radius: 30px;
+    }
+    .filter-message {
+      background-color: #fef9e6;
+      padding: 8px 16px;
+      border-radius: 40px;
+      display: inline-block;
+      margin-bottom: 16px;
+      font-size: 0.85rem;
+    }
+    footer {
+      border-top: 1px solid #e2e8f0;
+      margin-top: 40px;
+      padding: 30px 0;
+      text-align: center;
+      font-size: 0.8rem;
+    }
+    @media (max-width: 860px) {
+      .nav-row-1 { flex-direction: column; align-items: stretch; }
+      .search-container { max-width: none; }
+      .action-buttons { justify-content: flex-end; }
+    }
+  </style>
+</head>
+<body>
+<div class="top-bar">
+  <div class="container">
+    <div class="nav-row-1">
+      <div class="brand"><h1>THRIFTI</h1><span>local · trusted</span></div>
+      <div class="search-container">
+        <input type="text" id="searchInput" class="search-input" placeholder="🔍 Search products...">
+      </div>
+      <div class="action-buttons" id="actionButtons"></div>
+    </div>
+    <div class="nav-row-2">
+      <div class="cat-nav" id="categoryNav">
+        <button data-cat="all" class="cat-btn active">All</button>
+        <button data-cat="clothes" class="cat-btn">Clothes</button>
+        <button data-cat="electronics" class="cat-btn">Electronics</button>
+        <button data-cat="shoes" class="cat-btn">Shoes</button>
+        <button data-cat="furniture" class="cat-btn">Furniture</button>
+      </div>
+    </div>
+  </div>
+</div>
+<main class="container">
+  <div class="hero">
+    <h2>🇿🇦 Keep money in your community</h2>
+    <p>Buy & sell pre-loved goods with neighbours. Verified local sellers · Safe swap zones</p>
+    <div class="trust-badge"><span>10km hyperlocal</span><span>Escrow protection</span><span>Community vouching</span></div>
+  </div>
+  <div id="filterStatus" class="filter-message">Showing <strong>all items</strong> near you</div>
+  <div class="section-title" id="categoryTitle">Recently listed nearby</div>
+  <div id="productsGrid" class="listings-grid"></div>
+  <p style="text-align:center; font-size:0.85rem;">All items within 5–10km of your area • Safe meet-ups at local hubs</p>
+</main>
+<footer><div class="container">THRIFTI — empowering South Africa’s circular economy.</div></footer>
+
+<script>
+  // Clean fake demo data (ids 1,2,3)
+  (function removeFakeDemoData() {
+    let listings = localStorage.getItem('thrifti_listings');
+    if (listings) {
+      let parsed = JSON.parse(listings);
+      const filtered = parsed.filter(item => item.id !== 1 && item.id !== 2 && item.id !== 3);
+      if (filtered.length !== parsed.length) localStorage.setItem('thrifti_listings', JSON.stringify(filtered));
+    }
+  })();
+
+  function loadListings() {
+    const stored = localStorage.getItem('thrifti_listings');
+    return (stored && stored !== '[]') ? JSON.parse(stored) : [];
+  }
+
+  let allProducts = loadListings();
+  let currentCategory = "all";
+  let currentSearch = "";
+
+  function filterProducts() {
+    let filtered = [...allProducts];
+    if (currentCategory !== "all") filtered = filtered.filter(p => p.category === currentCategory);
+    if (currentSearch.trim() !== "") {
+      const searchLower = currentSearch.toLowerCase();
+      filtered = filtered.filter(p => p.name.toLowerCase().includes(searchLower));
+    }
+    return filtered;
+  }
+
+  function renderProducts() {
+    const products = filterProducts();
+    const grid = document.getElementById("productsGrid");
+    if (!grid) return;
+    if (products.length === 0) {
+      grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:48px; background:#fff; border-radius:32px;">
+        🛍️ No items match your search.<br>Try a different keyword or be the first to <strong>sell an item</strong>!
+      </div>`;
+      return;
+    }
+    grid.innerHTML = products.map(product => `
+      <div class="product-card" data-id="${product.id}">
+        <div class="card-img">
+          ${product.image ? `<img src="${product.image}" alt="${product.name}">` : (product.imageIcon || '📦')}
+        </div>
+        <div class="card-content">
+          <div class="card-title">${escapeHtml(product.name)}</div>
+          <div class="card-price">R ${product.price.toLocaleString()}</div>
+          <div class="card-location">📍 ${escapeHtml(product.location)}</div>
+          <div><span class="seller-badge">${escapeHtml(product.sellerName || 'Local seller')}</span></div>
+        </div>
+      </div>
+    `).join('');
+    document.querySelectorAll('.product-card').forEach(card => {
+      card.addEventListener('click', () => window.location.href = `product.html?id=${card.getAttribute('data-id')}`);
+    });
+    updateFilterMessage();
+  }
+
+  function updateFilterMessage() {
+    let msg = `Showing <strong>${filterProducts().length}</strong> items`;
+    if (currentCategory !== "all") msg += ` in <strong>${currentCategory}</strong>`;
+    if (currentSearch) msg += ` matching <strong>"${escapeHtml(currentSearch)}"</strong>`;
+    document.getElementById("filterStatus").innerHTML = `🔍 ${msg}`;
+  }
+
+  function setActiveCategory(cat) {
+    currentCategory = cat;
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-cat') === cat);
+    });
+    renderProducts();
+  }
+
+  function updateNavbar() {
+    const loggedIn = localStorage.getItem('thrifti_logged_in');
+    const actionDiv = document.getElementById('actionButtons');
+    if (loggedIn) {
+      const user = JSON.parse(loggedIn);
+      // Show admin link only if email is admin@thrifti.com (change as needed)
+      const adminLink = (user.email === 'admin@thrifti.com') ? '<a href="admin.html" class="login-btn">🔧 Admin</a>' : '';
+      actionDiv.innerHTML = `
+        <div class="user-greeting">👋 ${escapeHtml(user.name)} <button class="logout-link" id="logoutBtn">Logout</button></div>
+        <a href="mylistings.html" class="login-btn">📋 My Listings</a>
+        <a href="mychats.html" class="login-btn">💬 My Chats</a>
+        ${adminLink}
+        <button class="sell-btn" id="sellBtn">SELL</button>
+        <a href="cart.html" class="cart-icon">🛒 Cart</a>
+      `;
+      document.getElementById('sellBtn')?.addEventListener('click', () => window.location.href = "sell.html");
+      document.getElementById('logoutBtn')?.addEventListener('click', () => {
+        localStorage.removeItem('thrifti_logged_in');
+        location.reload();
+      });
+    } else {
+      actionDiv.innerHTML = `
+        <a href="login.html" class="login-btn">Log in</a>
+        <button class="sell-btn" id="sellBtn">SELL</button>
+        <a href="cart.html" class="cart-icon">🛒 Cart</a>
+      `;
+      document.getElementById('sellBtn')?.addEventListener('click', () => window.location.href = "sell.html");
+    }
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m] || m));
+  }
+
+  // Refresh when localStorage changes (e.g., new listing)
+  function refreshData() {
+    allProducts = loadListings();
+    renderProducts();
+  }
+  window.addEventListener('storage', refreshData);
+  setInterval(() => {
+    const newProducts = loadListings();
+    if (JSON.stringify(newProducts) !== JSON.stringify(allProducts)) {
+      allProducts = newProducts;
+      renderProducts();
+    }
+  }, 1000);
+
+  document.getElementById('searchInput')?.addEventListener('input', (e) => {
+    currentSearch = e.target.value;
+    renderProducts();
+  });
+
+  document.querySelectorAll('.cat-btn').forEach(btn => {
+    btn.addEventListener('click', () => setActiveCategory(btn.getAttribute('data-cat')));
+  });
+
+  updateNavbar();
+  setActiveCategory("all");
+</script>
+</body>
+</html>

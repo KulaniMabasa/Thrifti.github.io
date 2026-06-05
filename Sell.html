@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sell an item | THRIFTI</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #eef2ff 0%, #e0f2e9 100%);
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+    .form-card {
+      max-width: 600px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 32px;
+      box-shadow: 0 20px 35px -12px rgba(0,0,0,0.2);
+      overflow: hidden;
+    }
+    .header {
+      background: #1e6b4c;
+      padding: 24px;
+      text-align: center;
+      color: white;
+    }
+    .header h1 { font-size: 1.8rem; }
+    .header p { font-size: 0.9rem; opacity: 0.9; }
+    .form-body { padding: 32px 28px; }
+    .input-group { margin-bottom: 20px; }
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #0f172a;
+      font-size: 0.85rem;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid #cbd5e1;
+      border-radius: 40px;
+      font-size: 0.95rem;
+      transition: 0.2s;
+      font-family: inherit;
+    }
+    textarea {
+      border-radius: 24px;
+      resize: vertical;
+      min-height: 80px;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #e67e22;
+      box-shadow: 0 0 0 3px rgba(230,126,34,0.1);
+    }
+    .submit-btn {
+      width: 100%;
+      background: #e67e22;
+      color: white;
+      border: none;
+      padding: 14px;
+      border-radius: 40px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.2s;
+      margin-top: 12px;
+    }
+    .submit-btn:hover { background: #d35400; }
+    .back-link {
+      display: inline-block;
+      margin-top: 20px;
+      text-align: center;
+      width: 100%;
+      color: #1e6b4c;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .back-link:hover { text-decoration: underline; }
+    .error {
+      background: #fee2e2;
+      color: #b91c1c;
+      padding: 10px;
+      border-radius: 30px;
+      margin-bottom: 20px;
+      text-align: center;
+      font-size: 0.85rem;
+    }
+    #imagePreview {
+      margin-top: 10px;
+      display: none;
+    }
+    #previewImg {
+      max-width: 100px;
+      max-height: 100px;
+      border-radius: 12px;
+      border: 1px solid #ddd;
+      padding: 4px;
+    }
+  </style>
+</head>
+<body>
+<div class="form-card">
+  <div class="header">
+    <h1>📦 Sell an item</h1>
+    <p>Give your pre‑loved goods a new home, locally</p>
+  </div>
+  <div class="form-body" id="formBody"></div>
+</div>
+<script>
+  (function() {
+    // Check login
+    const loggedInData = localStorage.getItem('thrifti_logged_in');
+    if (!loggedInData) {
+      document.getElementById('formBody').innerHTML = `
+        <div class="error">🔐 You need to log in first to sell items.</div>
+        <a href="login.html" class="back-link">→ Go to Login</a>
+      `;
+      setTimeout(() => { window.location.href = "login.html"; }, 2000);
+      return;
+    }
+
+    const user = JSON.parse(loggedInData);
+    // Build form HTML
+    document.getElementById('formBody').innerHTML = `
+      <form id="sellForm">
+        <div class="input-group">
+          <label>Item name *</label>
+          <input type="text" id="itemName" placeholder="e.g., Nike Air Max 90" required>
+        </div>
+        <div class="input-group">
+          <label>Category *</label>
+          <select id="category" required>
+            <option value="">-- Select category --</option>
+            <option value="clothes">Clothes</option>
+            <option value="electronics">Electronics</option>
+            <option value="shoes">Shoes</option>
+            <option value="furniture">Furniture</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>Price (R) *</label>
+          <input type="number" id="price" placeholder="e.g., 350" required>
+        </div>
+        <div class="input-group">
+          <label>Description</label>
+          <textarea id="description" placeholder="Condition, size, colour, reason for selling..."></textarea>
+        </div>
+        <div class="input-group">
+          <label>Your location (town/suburb) *</label>
+          <input type="text" id="location" placeholder="e.g., Soweto, Diepkloof" required>
+        </div>
+        <div class="input-group">
+          <label>Upload product image (optional)</label>
+          <input type="file" id="productImage" accept="image/jpeg, image/png, image/webp">
+          <div id="imagePreview" style="margin-top: 10px; display: none;">
+            <img id="previewImg" src="#" alt="Preview" style="max-width: 100px; border-radius: 12px;">
+          </div>
+          <small style="color: #6c757d;">Max size ~2MB. If no image, we'll show an emoji.</small>
+        </div>
+        <button type="submit" class="submit-btn">✅ List item for sale</button>
+      </form>
+      <a href="index.html" class="back-link">← Back to marketplace</a>
+    `;
+
+    // Image preview
+    const fileInput = document.getElementById('productImage');
+    const previewDiv = document.getElementById('imagePreview');
+    const previewImg = document.getElementById('previewImg');
+    if (fileInput) {
+      fileInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file && file.type.startsWith('image/')) {
+          const reader = new FileReader();
+          reader.onload = function(ev) {
+            previewImg.src = ev.target.result;
+            previewDiv.style.display = 'block';
+          };
+          reader.readAsDataURL(file);
+        } else {
+          previewDiv.style.display = 'none';
+          previewImg.src = '';
+        }
+      });
+    }
+
+    // Handle form submission
+    const form = document.getElementById('sellForm');
+    if (form) {
+      form.addEventListener('submit', function(event) {
+        event.preventDefault();  // Stop page reload
+
+        // Get values
+        const name = document.getElementById('itemName').value.trim();
+        const category = document.getElementById('category').value;
+        const price = parseFloat(document.getElementById('price').value);
+        const description = document.getElementById('description').value.trim();
+        const location = document.getElementById('location').value.trim();
+        const imageFile = document.getElementById('productImage').files[0];
+
+        // Validate
+        if (!name || !category || isNaN(price) || !location) {
+          alert('Please fill all required fields (*)');
+          return;
+        }
+
+        // Function to save after image read
+        function saveListing(imageDataURL) {
+          let listings = localStorage.getItem('thrifti_listings');
+          listings = listings ? JSON.parse(listings) : [];
+          const newListing = {
+            id: Date.now(),
+            name: name,
+            category: category,
+            price: price,
+            description: description,
+            location: location,
+            image: imageDataURL || null,
+            sellerName: user.name,
+            sellerEmail: user.email,
+            createdAt: new Date().toISOString()
+          };
+          listings.push(newListing);
+          localStorage.setItem('thrifti_listings', JSON.stringify(listings));
+          alert('🎉 Your item has been listed successfully!');
+          window.location.href = 'index.html';
+        }
+
+        if (imageFile) {
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            saveListing(e.target.result);
+          };
+          reader.onerror = function() {
+            alert('Error reading image. Proceeding without image.');
+            saveListing(null);
+          };
+          reader.readAsDataURL(imageFile);
+        } else {
+          saveListing(null);
+        }
+      });
+    }
+  })();
+</script>
+</body>
+</html>

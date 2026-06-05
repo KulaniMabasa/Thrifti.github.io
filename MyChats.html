@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Chats | THRIFTI</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Roboto, sans-serif;
+      background: #f8fafc;
+      padding: 20px;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 32px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+      padding: 24px;
+    }
+    .back-link {
+      display: inline-block;
+      margin-bottom: 20px;
+      color: #1e6b4c;
+      text-decoration: none;
+    }
+    h1 {
+      margin-bottom: 20px;
+    }
+    .chat-list {
+      list-style: none;
+    }
+    .chat-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: 0.2s;
+    }
+    .chat-item:hover {
+      background: #f8fafc;
+    }
+    .chat-info {
+      flex: 1;
+    }
+    .chat-other {
+      font-weight: bold;
+      font-size: 1.1rem;
+    }
+    .chat-last {
+      font-size: 0.85rem;
+      color: #4b5563;
+      margin-top: 6px;
+    }
+    .chat-time {
+      font-size: 0.7rem;
+      color: #6c757d;
+      margin-top: 4px;
+    }
+    .chat-actions {
+      display: flex;
+      gap: 10px;
+    }
+    button {
+      background: #e67e22;
+      border: none;
+      padding: 6px 16px;
+      border-radius: 40px;
+      color: white;
+      cursor: pointer;
+    }
+    .delete-chat {
+      background: #ef4444;
+    }
+    .empty {
+      text-align: center;
+      padding: 40px;
+      color: #6c757d;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <a href="index.html" class="back-link">← Back to marketplace</a>
+  <h1>💬 My Chats</h1>
+  <div id="chatsContainer">Loading...</div>
+</div>
+
+<script>
+  // Check login
+  const loggedInData = localStorage.getItem('thrifti_logged_in');
+  if (!loggedInData) {
+    document.getElementById('chatsContainer').innerHTML = `
+      <div class="empty">
+        🔐 Please log in to view your conversations.<br>
+        <a href="login.html" style="color:#1e6b4c;">Go to Login</a>
+      </div>
+    `;
+  } else {
+    const currentUser = JSON.parse(loggedInData);
+    const myEmail = currentUser.email;
+
+    // Find all chat keys
+    const allKeys = Object.keys(localStorage);
+    const chatKeys = allKeys.filter(key => key.startsWith('thrifti_chat_'));
+
+    // Build list of conversations where current user is a participant
+    const myChats = [];
+    chatKeys.forEach(key => {
+      const parts = key.split('_'); // thrifti_chat_email1_email2
+      if (parts.length >= 4) {
+        const email1 = parts[2];
+        const email2 = parts[3];
+        if (email1 === myEmail || email2 === myEmail) {
+          const otherEmail = email1 === myEmail ? email2 : email1;
+          const messages = JSON.parse(localStorage.getItem(key) || '[]');
+          const lastMessage = messages[messages.length - 1];
+          myChats.push({
+            key: key,
+            otherEmail: otherEmail,
+            lastMessage: lastMessage ? lastMessage.text : 'No messages yet',
+            lastTime: lastMessage ? lastMessage.timestamp : 0,
+          });
+        }
+      }
+    });
+
+    // Sort by last message time (newest first)
+    myChats.sort((a, b) => b.lastTime - a.lastTime);
+
+    const container = document.getElementById('chatsContainer');
+    if (myChats.length === 0) {
+      container.innerHTML = '<div class="empty">✨ No conversations yet. Start chatting from a product page.</div>';
+    } else {
+      let html = '<div class="chat-list">';
+      myChats.forEach(chat => {
+        const timeStr = chat.lastTime ? new Date(chat.lastTime).toLocaleString() : 'Unknown';
+        html += `
+          <div class="chat-item" data-key="${chat.key}">
+            <div class="chat-info">
+              <div class="chat-other">Chat with ${escapeHtml(chat.otherEmail)}</div>
+              <div class="chat-last">${escapeHtml(chat.lastMessage)}</div>
+              <div class="chat-time">Last message: ${timeStr}</div>
+            </div>
+            <div class="chat-actions">
+              <button class="open-chat" data-email="${escapeHtml(chat.otherEmail)}">Open</button>
+              <button class="delete-chat" data-key="${chat.key}">Delete</button>
+            </div>
+          </div>
+        `;
+      });
+      html += '</div>';
+      container.innerHTML = html;
+
+      // Attach open chat event
+      document.querySelectorAll('.open-chat').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const otherEmail = btn.getAttribute('data-email');
+          // We need product info? Not stored. We'll open chat with just otherEmail.
+          window.location.href = `chat.html?otherEmail=${encodeURIComponent(otherEmail)}`;
+        });
+      });
+
+      // Delete conversation
+      document.querySelectorAll('.delete-chat').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-key');
+          if (confirm('Delete this entire conversation?')) {
+            localStorage.removeItem(key);
+            // Remove from UI
+            btn.closest('.chat-item').remove();
+            if (document.querySelectorAll('.chat-item').length === 0) {
+              container.innerHTML = '<div class="empty">✨ No conversations yet.</div>';
+            }
+          }
+        });
+      });
+    }
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m] || m));
+  }
+</script>
+</body>
+</html>
